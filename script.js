@@ -1,234 +1,403 @@
-// ================================
-// DOM Ready
-// ================================
+
 document.addEventListener('DOMContentLoaded', function () {
 
-  // ================================
-  // Active Nav Link Highlighting
-  // ================================
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav-link').forEach(link => {
-    link.classList.remove('active');
-    link.removeAttribute('aria-current');
-    if (link.getAttribute('href') === currentPage) {
-      link.classList.add('active');
-      link.setAttribute('aria-current', 'page');
-    }
-  });
+    // =====================================
+    // 1. Active Navigation Link
+    // =====================================
 
-  // ================================
-  // Mobile Nav Toggle Icon
-  // ================================
-// ================================
-// Mobile Nav Toggle Icon & Resize Fix
-// ================================
-const bar = document.getElementById('bar');
-const clickInput = document.getElementById('click');
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
-if (bar && clickInput) {
-  // Toggle function
-  clickInput.addEventListener('change', function () {
-    bar.innerHTML = this.checked
-      ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
-      : '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+    document.querySelectorAll('.nav-link').forEach(link => {
+        const linkPage = link.getAttribute('href');
 
-    document.body.classList.toggle('no-scroll', this.checked);
-  });
-
-
-  const desktopView = window.matchMedia("(min-width: 768px)");
-
-  function handleDesktopChange(e) {
-    if (e.matches) {
-     
-      clickInput.checked = false;
-      bar.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
-      document.body.classList.remove('no-scroll');
-    }
-  }
-
-  // Listener attach karein
-  desktopView.addEventListener('change', handleDesktopChange);
-  
-  // Initial check (page load par)
-  handleDesktopChange(desktopView);
-}
-
-  // ================================
-  // Navbar Scroll Shadow
-  // ================================
-  const navbar = document.getElementById('navbar');
-  if (navbar) {
-    window.addEventListener('scroll', function () {
-      navbar.style.boxShadow = window.scrollY > 50
-        ? '0 4px 20px rgba(0,0,0,0.2)'
-        : '0 2px 10px rgba(0,0,0,0.1)';
-    }, { passive: true });
-  }
-
-  // ================================
-  // Date Input Min Constraint
-  // ================================
-  const dateInput = document.getElementById('eventDate');
-  if (dateInput) {
-    dateInput.setAttribute('min', new Date().toISOString().split('T')[0]);
-  }
-
-  // ================================
-  // Guest Count Enforcement
-  // ================================
-  const guestCountInput = document.getElementById('guestCount');
-  if (guestCountInput) {
-    guestCountInput.addEventListener('change', function () {
-      if (parseInt(this.value) < 10) this.value = 10;
-    });
-  }
-
-  // ================================
-  // Form Validation - Real-time
-  // ================================
-  document.querySelectorAll('.form-control, .form-select').forEach(field => {
-    field.addEventListener('blur', () => validateField(field));
-    field.addEventListener('input', () => {
-      if (field.classList.contains('is-invalid')) validateField(field);
-    });
-  });
-
-  // ================================
-  // Booking Form on Homepage
-  // ================================
-  const bookingForm = document.getElementById('bookingForm');
-  if (bookingForm) {
-    bookingForm.addEventListener('submit', handleFormSubmit);
-  }
-
-  // ================================
-  // Intersection Observer (Fade-in)
-  // ================================
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.style.animation = 'fadeInUp 0.6s ease-out forwards';
-          observer.unobserve(entry.target);
+        if (linkPage === currentPage) {
+            link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.classList.remove('active');
+            link.removeAttribute('aria-current');
         }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -80px 0px' });
-
-    document.querySelectorAll('.service-card, .menu-card, .process-step').forEach((el, i) => {
-      el.style.opacity = '0';
-      el.style.animationDelay = `${i * 0.08}s`;
-      observer.observe(el);
     });
-  }
 
-  // ================================
-  // Testimonial Carousel
-  // ================================
-  const testimonialEl = document.getElementById('testimonialCarousel');
-  if (testimonialEl && window.bootstrap) {
-    new bootstrap.Carousel(testimonialEl, { interval: 5000, pause: 'hover' });
-  }
 
-  // ================================
-  // Smooth Scroll (anchor links)
-  // ================================
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  });
+    // =====================================
+    // 2. Mobile Navbar Toggle
+    // =====================================
 
-}); // end DOMContentLoaded
+    const navbar = document.getElementById('navbar');
+    const bar = document.getElementById('bar');
+    const clickInput = document.getElementById('click');
+    const mobileMenu = document.querySelector('.list');
 
-// ================================
-// Form Validation Helper
-// ================================
-function validateField(field) {
-  const value = field.value.trim();
+    function updateMobileMenu() {
+        if (!clickInput || !bar) return;
 
-  if (!value) { field.classList.add('is-invalid'); return false; }
+        const isOpen = clickInput.checked;
 
-  if (field.type === 'email') {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { field.classList.add('is-invalid'); return false; }
-  }
+        bar.innerHTML = isOpen
+            ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
+            : '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
 
-  if (field.id === 'phone') {
-    if (!/^[\d\s\-+()]+$/.test(value) || value.replace(/\D/g, '').length < 10) {
-      field.classList.add('is-invalid'); return false;
+        bar.setAttribute('aria-expanded', String(isOpen));
+
+        document.body.classList.toggle('no-scroll', isOpen);
     }
-  }
 
-  if (field.type === 'date') {
-    const selected = new Date(value);
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    if (selected < today) { field.classList.add('is-invalid'); return false; }
-  }
+    if (navbar && clickInput && bar && mobileMenu) {
 
-  if (field.id === 'guestCount' && parseInt(value) < 10) {
-    field.classList.add('is-invalid'); return false;
-  }
+        // Calculate actual navbar height to prevent menu gap
+        function updateMobileMenuPosition() {
+            if (window.innerWidth <= 768) {
+                const navbarHeight = navbar.getBoundingClientRect().height;
 
-  field.classList.remove('is-invalid');
-  return true;
-}
+                document.documentElement.style.setProperty(
+                    '--mobile-menu-top',
+                    `${navbarHeight}px`
+                );
+            }
+        }
 
-// ================================
-// Form Submit Handler (shared)
-// ================================
-function handleFormSubmit(e) {
-  e.preventDefault();
-  const form = e.target;
-  const fields = form.querySelectorAll('input, select, textarea');
-  let isValid = true;
+        // Initial position
+        updateMobileMenuPosition();
 
-  fields.forEach(field => { if (!validateField(field)) isValid = false; });
+        // Update position on resize
+        window.addEventListener('resize', updateMobileMenuPosition);
 
-  if (!isValid) {
-    form.querySelector('.is-invalid')?.focus();
-    return;
-  }
+        // Update when logo finishes loading
+        const logo = navbar.querySelector('.logo img');
 
-  const data = {
-    eventName: form.querySelector('#eventName')?.value || '',
-    eventType: form.querySelector('#eventType')?.value || '',
-    eventDate: form.querySelector('#eventDate')?.value || '',
-    guestCount: form.querySelector('#guestCount')?.value || '',
-    name: form.querySelector('#name')?.value || '',
-    email: form.querySelector('#email')?.value || '',
-    phone: form.querySelector('#phone')?.value || '',
-    details: form.querySelector('#details')?.value || ''
-  };
+        if (logo) {
+            logo.addEventListener('load', updateMobileMenuPosition);
+        }
 
-  const message = encodeURIComponent(
-    `🌟 *NEW EVENT INQUIRY* 🌟\n\n` +
-    `*Event:* ${data.eventName}\n*Type:* ${data.eventType}\n*Date:* ${data.eventDate}\n*Guests:* ${data.guestCount}\n\n` +
-    `👤 *Client Details:*\n*Name:* ${data.name}\n*Email:* ${data.email}\n*Phone:* ${data.phone}\n\n` +
-    `📝 *Notes:* ${data.details}`
-  );
+        // Update when navbar dimensions change
+        if ('ResizeObserver' in window) {
+            const navbarObserver = new ResizeObserver(() => {
+                updateMobileMenuPosition();
+            });
 
-  window.open(`https://wa.me/923311302237?text=${message}`, '_blank');
-  showSuccessMessage(form);
-  form.reset();
-}
+            navbarObserver.observe(navbar);
+        }
 
-// ================================
-// Success Notification
-// ================================
-function showSuccessMessage(form) {
-  const existing = document.querySelector('.booking-success-alert');
-  if (existing) existing.remove();
+        // Toggle menu
+        clickInput.addEventListener('change', function () {
+            updateMobileMenu();
+            updateMobileMenuPosition();
+        });
 
-  const alert = document.createElement('div');
-  alert.className = 'alert alert-success alert-dismissible fade show booking-success-alert mt-3';
-  alert.setAttribute('role', 'alert');
-  alert.innerHTML = `<strong>Success!</strong> Thank you for your inquiry. We'll contact you shortly.
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`;
+        // Close menu after clicking a navigation link
+        mobileMenu.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function () {
+                clickInput.checked = false;
+                updateMobileMenu();
+            });
+        });
 
-  form.parentNode.insertBefore(alert, form);
-  setTimeout(() => alert.remove(), 6000);
-}
+        // Close menu using Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && clickInput.checked) {
+                clickInput.checked = false;
+                updateMobileMenu();
+            }
+        });
+
+        // Close menu when switching to desktop
+        const desktopView = window.matchMedia('(min-width: 769px)');
+
+        desktopView.addEventListener('change', function (event) {
+            if (event.matches) {
+                clickInput.checked = false;
+                updateMobileMenu();
+            } else {
+                updateMobileMenuPosition();
+            }
+        });
+
+        updateMobileMenu();
+    }
+
+
+    // =====================================
+    // 3. Navbar Scroll Shadow
+    // =====================================
+
+    if (navbar) {
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 50) {
+                navbar.style.boxShadow = '0 4px 15px rgba(0,0,0,0.25)';
+            } else {
+                navbar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+            }
+        });
+    }
+
+
+    // =====================================
+    // 4. Booking Form Date Minimum
+    // =====================================
+
+    const eventDate = document.getElementById('eventDate');
+
+    if (eventDate) {
+        const today = new Date();
+        const localDate = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split('T')[0];
+
+        eventDate.min = localDate;
+    }
+
+
+    // =====================================
+    // 5. Guest Count Validation
+    // =====================================
+
+    const guestCount = document.getElementById('guestCount');
+
+    if (guestCount) {
+        guestCount.min = 10;
+
+        guestCount.addEventListener('input', function () {
+            if (this.value !== '' && Number(this.value) < 10) {
+                this.setCustomValidity('Minimum 10 guests are required.');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+
+
+    // =====================================
+    // 6. Booking Form Validation
+    // =====================================
+
+    const bookingForm = document.getElementById('bookingForm');
+
+    if (bookingForm) {
+
+        const formFields = bookingForm.querySelectorAll(
+            'input[required], select[required], textarea[required]'
+        );
+
+        formFields.forEach(field => {
+
+            field.addEventListener('blur', function () {
+                validateField(this);
+            });
+
+            field.addEventListener('input', function () {
+                validateField(this);
+            });
+
+            field.addEventListener('change', function () {
+                validateField(this);
+            });
+
+        });
+
+
+        function validateField(field) {
+
+            let valid = field.checkValidity();
+
+            if (field.id === 'email' && field.value.trim() !== '') {
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                valid = emailPattern.test(field.value.trim());
+            }
+
+            if (field.id === 'phone' && field.value.trim() !== '') {
+                const phoneDigits = field.value.replace(/\D/g, '');
+
+                valid = /^[0-9+\-\s()]+$/.test(field.value)
+                    && phoneDigits.length >= 10;
+            }
+
+            if (field.id === 'guestCount' && field.value !== '') {
+                valid = Number(field.value) >= 10;
+            }
+
+            if (field.id === 'eventDate' && field.value !== '') {
+                const selectedDate = new Date(field.value + 'T00:00:00');
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                valid = selectedDate >= today;
+            }
+
+            field.classList.toggle('is-invalid', !valid);
+            field.classList.toggle('is-valid', valid);
+
+            return valid;
+        }
+
+
+        // =====================================
+        // 7. Booking Form WhatsApp Submission
+        // =====================================
+
+        bookingForm.addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            let formIsValid = true;
+
+            formFields.forEach(field => {
+                if (!validateField(field)) {
+                    formIsValid = false;
+                }
+            });
+
+            if (!formIsValid) {
+                const firstInvalid = bookingForm.querySelector('.is-invalid');
+
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+
+                alert('Please check your information and complete all required fields correctly.');
+                return;
+            }
+
+            const eventName = document.getElementById('eventName').value.trim();
+            const eventType = document.getElementById('eventType').value;
+            const date = document.getElementById('eventDate').value;
+            const guests = document.getElementById('guestCount').value;
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const details = document.getElementById('details').value.trim();
+
+            const message = `
+*New Booking Inquiry - Al Faraz Caterers*
+
+*Event Name:* ${eventName}
+*Event Type:* ${eventType}
+*Event Date:* ${date}
+*Number of Guests:* ${guests}
+
+*Customer Details*
+*Name:* ${name}
+*Email:* ${email}
+*Phone:* ${phone}
+
+*Event Details:*
+${details || 'Not provided'}
+            `;
+
+            const whatsappURL =
+                'https://wa.me/923311302237?text=' +
+                encodeURIComponent(message);
+
+            window.open(whatsappURL, '_blank', 'noopener,noreferrer');
+
+            alert('Thank you! Your booking inquiry is ready to send on WhatsApp.');
+
+            bookingForm.reset();
+
+            formFields.forEach(field => {
+                field.classList.remove('is-valid', 'is-invalid');
+            });
+
+            if (eventDate) {
+                const today = new Date();
+                const localDate = new Date(
+                    today.getTime() - today.getTimezoneOffset() * 60000
+                ).toISOString().split('T')[0];
+
+                eventDate.min = localDate;
+            }
+
+        });
+
+    }
+
+
+    // =====================================
+    // 8. Scroll Reveal Animation
+    // =====================================
+
+    const animatedElements = document.querySelectorAll(
+        '.service-card, .process-step, .menu-card, .testimonial-card'
+    );
+
+    if ('IntersectionObserver' in window) {
+
+        const observer = new IntersectionObserver(function (entries, observer) {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+
+                    observer.unobserve(entry.target);
+                }
+
+            });
+
+        }, {
+            threshold: 0.15
+        });
+
+        animatedElements.forEach(element => {
+
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(25px)';
+            element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+
+            observer.observe(element);
+
+        });
+
+    }
+
+
+    // =====================================
+    // 9. Bootstrap Testimonial Carousel
+    // =====================================
+
+    const testimonialCarousel = document.getElementById('testimonialCarousel');
+
+    if (testimonialCarousel && typeof bootstrap !== 'undefined') {
+
+        new bootstrap.Carousel(testimonialCarousel, {
+            interval: 5000,
+            ride: 'carousel',
+            pause: 'hover',
+            wrap: true
+        });
+
+    }
+
+
+    // =====================================
+    // 10. Smooth Anchor Scrolling
+    // =====================================
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+
+        anchor.addEventListener('click', function (event) {
+
+            const targetId = this.getAttribute('href');
+
+            if (!targetId || targetId === '#') return;
+
+            const target = document.querySelector(targetId);
+
+            if (target) {
+
+                event.preventDefault();
+
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+
+            }
+
+        });
+
+    });
+
+});

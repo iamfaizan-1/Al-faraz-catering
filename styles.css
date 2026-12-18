@@ -715,10 +715,10 @@ img {
   .list {
     display: block;
     position: fixed;
-    top: 108px;
+    top: var(--mobile-menu-top, 108px);
     left: -100%;
     width: 100%;
-    height: calc(100vh - 108px);
+    height: calc(100dvh - var(--mobile-menu-top, 108px));
     text-align: center;
     transition: left 0.5s ease;
     /* FIX: tighter top padding so items start higher */
